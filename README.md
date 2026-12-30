@@ -76,3 +76,16 @@ User → Dashboard / visual library / graph / study deck / editor
 ```
 
 No authentication, cloud synchronization, live collaboration, embeddings, or server is included. Automatic graph/index rebuilding and snapshot undo are retained for predictable small-workspace behavior; the Map eliminates linear duplicate-edge scans, but large workspaces are not production-scale benchmarked.
+
+
+## MVP1: adaptive and explainable learning intelligence
+
+MVP1 builds on the visual knowledge workspace with four targeted upgrades:
+
+- **Heap-optimised Dijkstra:** weighted pathfinding now uses a binary min-heap, reducing the previous linear unsettled-vertex scan to O((V+E) log V) for sparse graphs.
+- **Adaptive review intervals:** review outcomes adjust the next interval using the prior interval and recent review history. “Need practice” shortens the interval; “Some confidence” grows it cautiously; “High confidence” grows it more substantially, with a 365-day cap. This is a transparent heuristic, not a validated scientific scheduler.
+- **Knowledge-gap detector:** scores notes using isolated/weak graph links, overdue reviews, prior difficulty and missing prerequisite notes.
+- **Explainable next-step recommendations:** each recommendation shows the signals behind its priority and practical next actions. These are local rules, not AI-generated predictions.
+- **Expanded regression coverage:** adds checks for weighted pathfinding, adaptive intervals and gap/recommendation outputs.
+
+All processing remains local in the browser. There is still no cloud sync, user account, cross-device backup service or vector-embedding semantic search. Export/import remains the way to move a workspace between devices. No production-scale performance benchmark or hosted-browser smoke test is claimed by this branch.
