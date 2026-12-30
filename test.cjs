@@ -74,3 +74,18 @@ console.log('PASS: binary max-heap, BFS step trace, priority scoring and backup 
  assert(I.recommendations(engine,{d:{confidence:1,due:500}},1000).some(x=>x.id==='d'));
  console.log('PASS: heap-based weighted paths, adaptive review intervals, explainable gap scoring and recommendations.');
 }
+
+{
+ const I=require('./dist/release-v4/intelligence.js');
+ const {MindMapEngine}=require('./dist/release-v4/dsa.js');
+ const docs=[
+  {id:'cpu',title:'CPU Scheduling',category:'Operating Systems',tags:['process','scheduler'],content:'The operating system chooses which ready process runs first using scheduling algorithms and time slices.'},
+  {id:'stack',title:'Stack',category:'DSA',tags:['lifo','linear'],content:'Last in first out. Push and pop operations.'},
+  {id:'queue',title:'Queue',category:'DSA',tags:['fifo','linear'],content:'First in first out. Enqueue and dequeue.'}
+ ];
+ const e=new MindMapEngine(docs);
+ assert.equal(I.semanticSearch(e,'how computers decide which task runs first')[0].note.title,'CPU Scheduling');
+ assert.equal(I.rankedSearch(e,'time slice')[0].title,'CPU Scheduling');
+ assert.equal(I.semanticSearch(e,'').length,0);
+ console.log('PASS: local TF-IDF semantic ranking and natural-language concept retrieval.');
+}
