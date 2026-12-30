@@ -10,3 +10,11 @@
 .recommendation-row small{display:block;color:var(--muted,#777);line-height:1.5}
 .recommendation-row .pill{justify-self:start}
 @media(max-width:650px){.recommendation-row{flex-direction:column}}
+
+/* Optional cloud-backup dialog */
+#cloud-dialog{width:min(560px,calc(100% - 28px));max-height:90vh;overflow:auto;border:1px solid var(--line,#e8e6f0);border-radius:20px;padding:24px;background:var(--surface,#fff);color:var(--ink,#242036);box-shadow:0 24px 80px #20183b35}
+#cloud-dialog::backdrop{background:#17132680;backdrop-filter:blur(3px)}
+#cloud-dialog form{display:grid;gap:14px}
+#cloud-dialog label{display:grid;gap:6px;font-weight:600}
+#cloud-dialog input{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--surface,#fff);color:inherit}
+#cloud-dialog .modal-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
