@@ -14,7 +14,7 @@ const {chromium}=require('playwright');
   await page.waitForSelector('#library-grid');
   assert.match(await page.locator('#library-count').innerText(),/35 visual notes/);
   await page.locator('#nav [data-view="intelligence"]').click();
-  await page.getByText('Knowledge gaps',{exact:true}).waitFor();
+  await page.getByText('Knowledge gap detector',{exact:true}).waitFor();
   await page.locator('#nav [data-view="graph"]').click();
   await page.locator('.graph-panel canvas').waitFor();
   await page.locator('#nav [data-view="study"]').click();
