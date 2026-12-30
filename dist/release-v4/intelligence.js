@@ -30,12 +30,14 @@ const queryAliases={
  decide:['schedule','scheduling','scheduler'],decides:['schedule','scheduling','scheduler'],deciding:['schedule','scheduling','scheduler'],
  first:['priority','scheduler'],slice:['quantum','time'],slices:['quantum','time'],
 };
+const irregularTokens={scheduling:'schedule',scheduled:'schedule',scheduler:'scheduler',operating:'operate',operated:'operate',using:'use',choosing:'choose',running:'run',learning:'learn',studying:'study',making:'make',taking:'take',giving:'give',having:'have',deciding:'decide',computers:'computer',processes:'process',tasks:'task',jobs:'job',slices:'slice',algorithms:'algorithm',systems:'system'};
 function normalizeToken(token){
+ if(irregularTokens[token])return irregularTokens[token];
  let t=token;
  if(t.endsWith('ies')&&t.length>4)t=t.slice(0,-3)+'y';
+ else if(t.endsWith('ing')&&t.length>6){t=t.slice(0,-3);if(t.endsWith('at')||t.endsWith('ul'))t+='e';}
+ else if(t.endsWith('ed')&&t.length>4){t=t.slice(0,-2);if(t.endsWith('at')||t.endsWith('ul'))t+='e';}
  else if(t.endsWith('s')&&t.length>3&&!t.endsWith('ss'))t=t.slice(0,-1);
- if(t.endsWith('ing')&&t.length>6)t=t.slice(0,-3);
- if(t==='schedul')t='schedule';
  return t;
 }
 function tokenize(text){
