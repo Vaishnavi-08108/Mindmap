@@ -56,7 +56,7 @@ Implementation is JavaScript, not C. No server, cloud synchronization or authent
 - **35 visual topics:** 25 DSA plus Java, OS, DBMS, project and personal notes. Each includes a topic-specific diagram, explanation, worked example, recall Q/A and prerequisite links where relevant. Existing users can add missing catalog topics without overwriting saved notes.
 - **Graph intelligence:** undirected edge strength is the count of shared tags, plus one for a manual link. Edge lookup uses a Map for deduplication. Graph filters include collection, tag, update age, connection type and strength; clicking a line explains its relationship. Degree centrality and isolated/weak-link detectors operate on live data.
 - **Path finder:** original BFS uses minimum hops; Dijkstra minimizes sum of inverse edge strengths. This Dijkstra implementation uses linear selection of the next vertex, O(V²+E), and is a relationship heuristic, not a guaranteed curricular learning order.
-- **Concept search:** local keyword ranking and curated synonym/phrase expansion; no external AI, vector embeddings, or server.
+- **Concept search:** local TF-IDF vector similarity with curated concept expansion; no remote AI or embedding API is required. This is lightweight lexical-vector retrieval, not transformer embeddings.
 - **Review:** custom max-heap prioritizes due notes; three configurable confidence intervals default to 1/3/7 days. Analytics show confidence, due counts and review history. Intervals are fixed/user-configurable, not a scientifically validated scheduling algorithm.
 - **Editing:** lightweight Markdown preview (headings, bullets, bold, inline/fenced code), templates, validated HTTP(S) source URLs, Q/A, prerequisites, small local attachments (PNG/JPEG/WebP/PDF/TXT up to 250 KB), and last five note versions.
 - **Backup:** export includes notes, manual edges, review records and interval settings. Import validates core records and supported metadata. Review progress is separate from the undoable note state. Browser storage is local; backup regularly.
@@ -88,4 +88,13 @@ MVP1 builds on the visual knowledge workspace with four targeted upgrades:
 - **Explainable next-step recommendations:** each recommendation shows the signals behind its priority and practical next actions. These are local rules, not AI-generated predictions.
 - **Expanded regression coverage:** adds checks for weighted pathfinding, adaptive intervals and gap/recommendation outputs.
 
-All processing remains local in the browser. There is still no cloud sync, user account, cross-device backup service or vector-embedding semantic search. Export/import remains the way to move a workspace between devices. No production-scale performance benchmark or hosted-browser smoke test is claimed by this branch.
+Core notes and search remain browser-local by default. Optional cloud backup is available through a user-owned Supabase project, email OTP sign-in and row-level security; it is not enabled until the project URL, public anon key, SQL schema and email authentication are configured. Cloud backup is manual (Sync / Restore), not real-time collaboration. No service-role key belongs in the browser. No production-scale performance benchmark or hosted-browser smoke test is claimed by this branch.
+
+### Optional cloud backup setup
+1. Create a Supabase project and enable email OTP under Authentication → Providers.
+2. Run `supabase/mindmap-cloud-sync.sql` in the Supabase SQL Editor.
+3. In MindMap, open **Cloud backup**, enter the project URL, public anon key and email, then request the sign-in link.
+4. Open the email link in the same browser, then use **Sync now** or **Restore cloud backup**.
+5. Keep using Export workspace as an independent portable backup. Never paste a Supabase service-role key into the app.
+
+The app loads the Supabase JavaScript client from jsDelivr for this optional feature. If the CDN is unavailable, the rest of the local app remains usable; cloud sync will not be available.
