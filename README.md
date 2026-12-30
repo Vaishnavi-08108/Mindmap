@@ -1,1 +1,43 @@
-# Mindmap
+# MindMap — Your Digital Second Brain
+
+DSA mini project: a browser-local knowledge management application that stores notes and connects them by shared tags. Open the knowledge graph to explore linked concepts or use BFS to find the shortest connection path.
+
+## Run locally
+No installation or API key is required. Open `dist/index.html` in a modern browser, or serve the directory for consistent browser storage behavior:
+```sh
+cd dist
+python -m http.server 8000
+```
+Then open http://localhost:8000.
+
+## Architecture
+
+User → HTML/CSS presentation and Canvas graph → JavaScript application logic → custom DSA engine → browser LocalStorage (JSON).
+
+| File | Responsibility |
+|---|---|
+| dist/index.html | Layout and accessible controls |
+| dist/style.css | Responsive dark lavender UI |
+| dist/app.js | UI, CRUD, Canvas graph rendering, and persistence |
+| dist/dsa.js | Custom hash table, stack, queue, linked adjacency-list graph, BFS/DFS, state management |
+| dist/sample.js | 18 illustrative notes |
+| test.cjs | Functional DSA tests (run `node test.cjs`) |
+
+## DSA design
+- **Array** stores note records; finding a note by ID is O(V).
+- **Separate-chaining hash table** indexes words and tags. Exact lookup is average O(1) at low load factor (plus returned IDs), worst-case O(K). Prefix searches scan indexed keys. The index is rebuilt after mutations.
+- **Undirected graph** stores vertices and linked adjacency lists. Shared normalized tags generate links; duplicate edges are suppressed. Manual links are also supported.
+- **BFS** uses an array queue with a moving front pointer for shortest paths in an unweighted graph. Time O(V+E).
+- **DFS** uses a stack to compute connected components. Time O(V+E).
+- **Undo/redo** stores complete snapshots in two custom stacks; push/pop is amortized O(1), but copying and rebuilding graph/index adds cost.
+- **LocalStorage** saves notes and manual edges. Automatic links and indexes are reconstructed on load. Undo/redo history is session-local.
+
+## Demo
+1. Add a note with the tag `lifo`; see it connect to Stacks and Undo Operations.
+2. Search `lifo` to see the hash-based results.
+3. Select two notes in Connection Explorer and Find path.
+4. Delete a note, Undo and Redo to illustrate stack operations.
+5. Open DSA lab to see live adjacency lists, a hash bucket, stacks, BFS order and DFS components.
+6. Reload to verify saved notes.
+
+Implementation is JavaScript, not C. No server, cloud synchronization or authentication is included. Graph rendering is custom Canvas rather than an external graph library, so the app is dependency-free. Sample notes are editable.

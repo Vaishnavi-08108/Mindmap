@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {HashTable,Graph,Stack,Queue,MindMapEngine}=require('./dist/dsa.js');
+const hash=new HashTable(1);hash.put('Alpha','1');hash.put('Beta','2');hash.put('alpha','3');assert.deepEqual(hash.get('ALPHA'),['1','3']);assert.deepEqual(hash.get('beta'),['2']);
+const stack=new Stack();stack.push('a');stack.push('b');assert.equal(stack.pop(),'b');
+const queue=new Queue();queue.enqueue('a');queue.enqueue('b');assert.equal(queue.dequeue(),'a');assert.equal(queue.dequeue(),'b');assert(queue.empty);
+const note=(id,title,tags)=>({id,title,category:'DSA',content:title,tags});
+const e=new MindMapEngine([note('1','Stacks',['linear','lifo']),note('2','Undo',['lifo']),note('3','Queues',['linear']),note('4','Unrelated',['independent'])]);
+assert.equal(e.graph.edges.length,2);assert.deepEqual(e.graph.shortestPath('2','3'),['2','1','3']);assert.equal(e.graph.components().length,2);assert.deepEqual(e.search('LIFO').map(n=>n.id),['1','2']);
+e.saveNote(note('5','New',['LIFO']));assert.equal(e.graph.edges.length,4);assert.equal(e.search('new').length,1);
+e.deleteNote('1');assert.equal(e.graph.edges.length,1);assert(e.undo());assert.equal(e.notes.length,5);assert.equal(e.graph.edges.length,4);assert(e.redo());assert.equal(e.notes.length,4);
+assert(e.link('2','4'));assert(e.graph.neighbors('2').includes('4'));assert(e.unlink('2','4'));assert(!e.graph.neighbors('2').includes('4'));
+e.saveNote(note('2','Edited',['different']));assert.equal(e.search('undo').length,0);assert.equal(e.search('edited').length,1);assert(e.undo());assert.equal(e.search('undo').length,1);
+const restored=new MindMapEngine(e.snapshot().notes,e.snapshot().manual);assert.deepEqual(restored.snapshot(),e.snapshot());assert.equal(restored.graph.edges.length,e.graph.edges.length);
+assert.equal(new Graph().components().length,0);
+console.log('PASS: collisions, LIFO/FIFO, tag links, search, BFS shortest path, DFS, note CRUD, manual links, undo/redo and snapshot reload.');

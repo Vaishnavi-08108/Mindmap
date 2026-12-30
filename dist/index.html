@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12131c"><title>MindMap — Your digital second brain</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="dsa.js"></script><script defer src="sample.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 5 6 12l3 12 14 2 4-14-11-7ZM6 12l17 14M16 5l-7 19M27 12 9 24M16 5l7 21" stroke="currentColor" stroke-width="1.6"/><g fill="currentColor"><circle cx="16" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="27" cy="12" r="3"/><circle cx="9" cy="24" r="3"/><circle cx="23" cy="26" r="3"/></g></svg></div><div><strong>mindmap<span>.</span></strong><small>YOUR DIGITAL SECOND BRAIN</small></div></div>
+  <button class="primary create" id="new-note"><span class="plus">+</span> New note <kbd>N</kbd></button>
+  <div class="side-section">WORKSPACE</div>
+  <nav id="nav">
+    <button data-view="dashboard"><span class="nav-icon">▦</span> Overview</button>
+    <button data-view="graph" class="active"><span class="nav-icon">◎</span> Knowledge graph</button>
+    <button data-view="notes"><span class="nav-icon">▤</span> All notes <span id="nav-count" class="count"></span></button>
+    <button data-view="search"><span class="nav-icon">⌕</span> Search <kbd>/</kbd></button>
+  </nav>
+  <div class="side-section collection-heading">COLLECTIONS <span id="cat-count"></span></div>
+  <div id="collections"></div>
+  <div class="side-footer"><button data-view="lab"><span class="nav-icon">⌘</span> DSA lab</button><button id="export"><span class="nav-icon">↧</span> Export workspace</button><div class="local-status"><span></span><div>Local workspace <small>Saved on this device</small></div></div></div>
+</aside>
+<main>
+  <header class="topbar"><button id="mobile-menu" class="icon-button mobile-menu" aria-label="Toggle menu">☰</button><div class="breadcrumb"><span>Workspace</span><span class="crumb-separator">/</span><strong id="crumb">Knowledge graph</strong></div><div class="top-actions"><button id="undo" class="icon-button" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button id="redo" class="icon-button" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button><span class="vertical-line"></span><button id="quick-search" class="quick-search"><span>⌕</span> Search notes <kbd>/</kbd></button><div class="avatar" aria-label="Personal workspace">M</div></div></header>
+  <section id="content"></section>
+</main>
+</div>
+<dialog id="editor"><form id="editor-form"><div class="modal-title"><div><h2 id="editor-heading">New note</h2><p>Give your thoughts a place to grow.</p></div><button type="button" class="icon-button" id="close-editor" aria-label="Close">×</button></div><label>Title<input id="note-title" required maxlength="100" placeholder="e.g. Binary search trees"></label><label>Collection<input id="note-category" maxlength="50" list="category-options" placeholder="e.g. DSA"><datalist id="category-options"></datalist></label><label>Tags <span class="hint">Separate with commas</span><input id="note-tags" placeholder="trees, search, traversal" maxlength="200"></label><label>Note<textarea id="note-content" rows="7" maxlength="10000" placeholder="Capture an idea, explanation, or resource..."></textarea></label><p class="form-note">Notes with matching tags connect automatically.</p><div class="modal-actions"><button type="button" id="cancel-editor" class="secondary">Cancel</button><button class="primary" type="submit">Save note</button></div></form></dialog>
+<dialog id="confirm-dialog"><form method="dialog"><div class="modal-title"><h2>Delete note?</h2><button class="icon-button" value="cancel" aria-label="Close">×</button></div><p id="confirm-text"></p><div class="modal-actions"><button class="secondary" value="cancel">Cancel</button><button class="danger" value="delete">Delete note</button></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>

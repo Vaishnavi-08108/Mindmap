@@ -1,0 +1,20 @@
+window.MINDMAP_SAMPLE=[
+ {id:'n1',title:'Data Structures',category:'DSA',tags:['foundations','linear','nonlinear'],content:'Data structures organize data for efficient access and modification. Linear structures include arrays, stacks, queues and linked lists; nonlinear structures include trees and graphs.'},
+ {id:'n2',title:'Arrays',category:'DSA',tags:['linear','memory'],content:'An array stores elements in contiguous memory. Index access is O(1); insertion or deletion in the middle is O(n).'},
+ {id:'n3',title:'Stacks',category:'DSA',tags:['linear','lifo','recursion'],content:'A stack follows Last In, First Out (LIFO). Push adds to the top, pop removes the top. Applications include expression evaluation and undo operations.'},
+ {id:'n4',title:'Queues',category:'DSA',tags:['linear','fifo','traversal'],content:'A queue follows First In, First Out (FIFO). Enqueue inserts at the rear and dequeue removes from the front. BFS uses a queue.'},
+ {id:'n5',title:'Linked Lists',category:'DSA',tags:['linear','memory','pointers'],content:'Nodes store data and links to other nodes. Adjacency lists can use linked lists to store a graph.'},
+ {id:'n6',title:'Trees',category:'DSA',tags:['nonlinear','recursion','traversal'],content:'A tree models hierarchical relationships. Common traversals include preorder, inorder and postorder.'},
+ {id:'n7',title:'Graphs',category:'DSA',tags:['nonlinear','traversal','network'],content:'A graph consists of vertices and edges. BFS finds shortest paths by edge count in an unweighted graph. DFS explores connected components.'},
+ {id:'n8',title:'Hashing',category:'DSA',tags:['search','indexing'],content:'A hash function maps a key to a bucket. Separate chaining resolves collisions by keeping a linked list of entries at each bucket.'},
+ {id:'n9',title:'Undo Operations',category:'Projects',tags:['lifo','application'],content:'Store previous states in an undo stack. Pop to restore a state and push the current state onto the redo stack.'},
+ {id:'n10',title:'MindMap Project',category:'Projects',tags:['application','network','indexing'],content:'Notes become graph vertices, shared tags create edges, a hash table indexes search terms and two stacks preserve undo and redo states.'},
+ {id:'n11',title:'Java OOP',category:'Java',tags:['objects','foundations'],content:'Object-oriented programming models software as objects. Encapsulation, abstraction, inheritance and polymorphism are core principles.'},
+ {id:'n12',title:'Inheritance',category:'Java',tags:['objects','hierarchy'],content:'Inheritance lets a class reuse or extend accessible members of another class. Java classes use extends for single class inheritance.'},
+ {id:'n13',title:'Threads',category:'Java',tags:['concurrency','scheduling'],content:'Threads allow independently scheduled execution. Java supports Thread and Runnable; start creates a new thread of execution.'},
+ {id:'n14',title:'CPU Scheduling',category:'Operating Systems',tags:['scheduling','fifo'],content:'Scheduling chooses which ready process runs next. FCFS uses a first-in, first-out order; round robin allocates time slices.'},
+ {id:'n15',title:'Virtual Memory',category:'Operating Systems',tags:['memory','paging'],content:'Virtual memory gives processes an address space that can be mapped to physical memory. Paging manages fixed-size pages.'},
+ {id:'n16',title:'Database Indexes',category:'DBMS',tags:['search','indexing'],content:'Indexes accelerate record lookup at the cost of additional storage and maintenance.'},
+ {id:'n17',title:'SQL Queries',category:'DBMS',tags:['database','search'],content:'SQL SELECT retrieves rows; WHERE filters rows; JOIN combines records from related tables.'},
+ {id:'n18',title:'Creative Ideas',category:'Personal',tags:['ideas'],content:'A place to collect ideas for future projects, experiments and interesting questions.'}
+].map((n,i)=>({...n,createdAt:'2026-12-'+String(12+i).padStart(2,'0'),updatedAt:'2026-12-'+String(12+i).padStart(2,'0')}));
