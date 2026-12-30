@@ -12,7 +12,7 @@ function weightedPath(engine,start,end){
  for(const e of relationships(engine)){const cost=1/Math.max(1,e.strength);adj.get(e.source).push([e.target,cost]);adj.get(e.target).push([e.source,cost]);}
  // Binary min-heap keeps Dijkstra at O((V+E) log V), rather than scanning all unsettled vertices.
  const heap=[];const push=x=>{heap.push(x);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p][0]<=x[0])break;heap[i]=heap[p];i=p;}heap[i]=x;};
- const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){let i=0;while(true){let l=i*2+1,r=l+1,b=i;if(l<heap.length&&heap[l][0]<heap[b][0])b=l;if(r<heap.length&&heap[r][0]<heap[b][0])b=r;if(b===i)break;heap[i]=heap[b];i=b;}heap[i]=last;}return top;};
+ const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;while(true){let l=i*2+1,r=l+1,b=i;if(l<heap.length&&heap[l][0]<heap[b][0])b=l;if(r<heap.length&&heap[r][0]<heap[b][0])b=r;if(b===i)break;[heap[i],heap[b]]=[heap[b],heap[i]];i=b;}}return top;};
  const dist=new Map([[start,0]]),prev=new Map(),done=new Set();push([0,start]);
  while(heap.length){const [cost,v]=pop();if(done.has(v)||cost!==dist.get(v))continue;if(v===end){const path=[v];while(prev.has(path[0]))path.unshift(prev.get(path[0]));return path;}done.add(v);for(const [next,w] of adj.get(v)){const candidate=cost+w;if(!done.has(next)&&candidate<(dist.get(next)??Infinity)){dist.set(next,candidate);prev.set(next,v);push([candidate,next]);}}}
  return [];
