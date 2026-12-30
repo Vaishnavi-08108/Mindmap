@@ -52,16 +52,16 @@
   }
   // Each vertex owns a singly linked list of adjacent vertices.
   class Graph {
-    constructor() { this.adjacency = Object.create(null); this.edges = []; }
+    constructor() { this.adjacency = Object.create(null); this.edges = []; this.edgeLookup = new Map(); }
     addVertex(id) { this.adjacency[id] ??= null; }
     neighbors(id) { const a=[]; for (let e=this.adjacency[id];e;e=e.next) a.push(e.to); return a; }
     addEdge(a,b,type='automatic') {
       if (a===b || !(a in this.adjacency) || !(b in this.adjacency)) return;
-      const existing=this.edges.find(e=>(e.source===a&&e.target===b)||(e.source===b&&e.target===a));
+      const key=JSON.stringify([a,b].sort()); const existing=this.edgeLookup.get(key);
       if(existing){if(type==='manual')existing.type='manual';return;}
       this.adjacency[a]={to:b,next:this.adjacency[a]};
       this.adjacency[b]={to:a,next:this.adjacency[b]};
-      this.edges.push({source:a,target:b,type});
+      const edge={source:a,target:b,type}; this.edges.push(edge); this.edgeLookup.set(key,edge);
     }
     bfs(start) {
       if (!(start in this.adjacency)) return [];

@@ -24,3 +24,30 @@ const now=1_000_000;const records={'2':{last:now,needsPractice:true},'3':{last:n
 const review=makeReviewHeap(restored.notes,records,new Set(),MaxHeap,now);assert.equal(review.pop().id,'2');assert(reviewPriority({},records['2'],now)>reviewPriority({},records['3'],now));
 assert(validBackup(restored.snapshot()));assert(!validBackup({notes:[{id:'__proto__'}],manual:[]}));assert(!validBackup({notes:[],manual:[{source:'missing',target:'missing'}]}));
 console.log('PASS: binary max-heap, BFS step trace, priority scoring and backup validation.');
+
+{
+ const I=require('./dist/intelligence.js'),L=require('./dist/visual-library.js');
+ const assert=require('node:assert/strict'),{MindMapEngine}=require('./dist/dsa.js');
+ const engine=new MindMapEngine(L.records());
+ assert.equal(L.catalog.length,35);
+ assert.equal(new Set(L.catalog.map(n=>n.id)).size,35);
+ assert.ok(L.catalog.every(n=>n.labels.length&&n.content&&n.example&&n.question&&n.answer));
+ assert.equal(I.rankedSearch(engine,'how computers decide which task runs first')[0].title,'CPU Scheduling');
+ assert.equal(I.rankedSearch(engine,'lifo')[0].category,'DSA');
+ assert.equal(L.seed([L.records()[0]]).length,35);
+ assert.equal(L.seed([{...L.records()[0],content:'My edits'}])[0].content,'My edits');
+ const sample=new MindMapEngine([{id:'a',title:'A',tags:['x','y'],content:'',category:'C'},{id:'b',title:'B',tags:['x'],content:'',category:'C'},{id:'c',title:'C',tags:['x','y'],content:'',category:'C'},{id:'d',title:'D',tags:['y'],content:'',category:'C'}]);
+ const rel=I.relationships(sample);
+ assert.equal(rel.find(e=>[e.source,e.target].sort().join('')==='ac').strength,2);
+ assert.deepEqual(I.weightedPath(sample,'a','d'),['a','d']);
+ assert.deepEqual(I.weightedPath(sample,'a','invalid'),[]);
+ assert.equal(sample.graph.edgeLookup.size,sample.graph.edges.length);
+ assert.equal(I.insights(sample).find(x=>x.note.id==='a').degree,3);
+ const r=I.review('hard',{hard:3},{count:2},1000);
+ assert.equal(r.due,259201000);assert.equal(r.confidence,2);assert.equal(r.history.length,1);assert(!I.due(r,1000));assert(I.due(r,259201000));
+ assert.equal(I.safeUrl('javascript:alert(1)'),'');assert(I.markdown('<script>alert(1)</script>').includes('&lt;script&gt;'));
+ const features=require('./dist/features.js');
+ assert(features.validBackup(engine.snapshot()));let bad=engine.snapshot();bad.notes[0].prerequisites='invalid';assert(!features.validBackup(bad));
+ bad=engine.snapshot();bad.notes[0].attachment={name:'x',data:'data:text/html;base64,abc'};assert(!features.validBackup(bad));
+ console.log('PASS: all 35 visual topics, non-destructive catalog merge, concept search, weighted paths, edge strength/deduplication, centrality, review scheduling, safe Markdown and attachment validation.');
+}

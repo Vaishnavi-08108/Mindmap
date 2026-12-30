@@ -51,3 +51,28 @@ Implementation is JavaScript, not C. No server, cloud synchronization or authent
 - The graph uses solid geometric node shapes, shows shared tags behind each edge, supports manual unlinking, and retains drag/zoom and BFS shortest path.
 - Export/Import JSON backup covers notes and manual links, not session stacks or study progress. Import requires confirmation and can be undone during the session.
 - All data remains browser-local. No authentication or cloud sync.
+
+## Version 3: Visual knowledge and learning
+- **35 visual topics:** 25 DSA plus Java, OS, DBMS, project and personal notes. Each includes a topic-specific diagram, explanation, worked example, recall Q/A and prerequisite links where relevant. Existing users can add missing catalog topics without overwriting saved notes.
+- **Graph intelligence:** undirected edge strength is the count of shared tags, plus one for a manual link. Edge lookup uses a Map for deduplication. Graph filters include collection, tag, update age, connection type and strength; clicking a line explains its relationship. Degree centrality and isolated/weak-link detectors operate on live data.
+- **Path finder:** original BFS uses minimum hops; Dijkstra minimizes sum of inverse edge strengths. This Dijkstra implementation uses linear selection of the next vertex, O(V²+E), and is a relationship heuristic, not a guaranteed curricular learning order.
+- **Concept search:** local keyword ranking and curated synonym/phrase expansion; no external AI, vector embeddings, or server.
+- **Review:** custom max-heap prioritizes due notes; three configurable confidence intervals default to 1/3/7 days. Analytics show confidence, due counts and review history. Intervals are fixed/user-configurable, not a scientifically validated scheduling algorithm.
+- **Editing:** lightweight Markdown preview (headings, bullets, bold, inline/fenced code), templates, validated HTTP(S) source URLs, Q/A, prerequisites, small local attachments (PNG/JPEG/WebP/PDF/TXT up to 250 KB), and last five note versions.
+- **Backup:** export includes notes, manual edges, review records and interval settings. Import validates core records and supported metadata. Review progress is separate from the undoable note state. Browser storage is local; backup regularly.
+- **Validation:** `node test.cjs` covers core DSA, weighted paths, catalog merging, concept search, review scheduling, Markdown escaping and malformed backups. A browser smoke test verified library import, diagram reader, graph filter, path comparison, flashcards, learning progress and version restore.
+
+### Additional architecture
+```
+User → Dashboard / visual library / graph / study deck / editor
+                    ↓
+          app.js + intelligence-ui.js
+                    ↓
+  dsa.js (hash table, linked lists, stacks, queue, graph, max-heap)
+  intelligence.js (weights, Dijkstra, ranker, review, Markdown)
+  visual-library.js (35 structured lessons)
+                    ↓
+  Browser LocalStorage / portable JSON backup
+```
+
+No authentication, cloud synchronization, live collaboration, embeddings, or server is included. Automatic graph/index rebuilding and snapshot undo are retained for predictable small-workspace behavior; the Map eliminates linear duplicate-edge scans, but large workspaces are not production-scale benchmarked.

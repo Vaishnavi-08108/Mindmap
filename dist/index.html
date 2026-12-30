@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4f4ff"><title>MindMap — Your digital second brain</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="dsa.js"></script><script defer src="sample.js"></script><script defer src="features.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="intelligence.css">
+<script defer src="dsa.js"></script><script defer src="sample.js"></script><script defer src="features.js"></script><script defer src="visual-library.js"></script><script defer src="intelligence.js"></script><script defer src="intelligence-ui.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <div class="shell">
@@ -16,6 +16,9 @@
     <button data-view="dashboard" class="active"><span class="nav-icon">▦</span> Overview</button>
     <button data-view="graph"><span class="nav-icon">◎</span> Knowledge graph</button>
     <button data-view="notes"><span class="nav-icon">▤</span> All notes <span id="nav-count" class="count"></span></button>
+    <button data-view="library"><span class="nav-icon">◈</span> Visual notes</button>
+    <button data-view="intelligence"><span class="nav-icon">⌘</span> Learning paths</button>
+    <button data-view="analytics"><span class="nav-icon">▥</span> Progress</button>
     <button data-view="search"><span class="nav-icon">⌕</span> Search <kbd>/</kbd></button>
     <button data-view="study"><span class="nav-icon">✳</span> Study deck</button>
     <button data-view="guide"><span class="nav-icon">?</span> How it works</button>
@@ -29,7 +32,7 @@
   <section id="content"></section>
 </main>
 </div>
-<dialog id="editor"><form id="editor-form"><div class="modal-title"><div><h2 id="editor-heading">New note</h2><p>Add a title and tags to connect this note with related ideas.</p></div><button type="button" class="icon-button" id="close-editor" aria-label="Close">×</button></div><label>Title<input id="note-title" required maxlength="100" placeholder="e.g. Binary search trees"></label><label>Collection<input id="note-category" maxlength="50" list="category-options" placeholder="e.g. DSA"><datalist id="category-options"></datalist></label><label>Tags <span class="hint">Separate with commas</span><input id="note-tags" placeholder="trees, search, traversal" maxlength="200"></label><label>Note<textarea id="note-content" rows="7" maxlength="10000" placeholder="Capture an idea, explanation, or resource..."></textarea></label><p class="form-note">Shared tags create edges automatically. Try reusing a tag from another note.</p><div class="modal-actions"><button type="button" id="cancel-editor" class="secondary">Cancel</button><button class="primary" type="submit">Save note</button></div></form></dialog>
+<dialog id="editor"><form id="editor-form"><div class="modal-title"><div><h2 id="editor-heading">New note</h2><p>Add a title and tags to connect this note with related ideas.</p></div><button type="button" class="icon-button" id="close-editor" aria-label="Close">×</button></div><label>Title<input id="note-title" required maxlength="100" placeholder="e.g. Binary search trees"></label><label>Collection<input id="note-category" maxlength="50" list="category-options" placeholder="e.g. DSA"><datalist id="category-options"></datalist></label><label>Tags <span class="hint">Separate with commas</span><input id="note-tags" placeholder="trees, search, traversal" maxlength="200"></label><label>Template<select id="note-template"><option value="">Blank note / no change</option><option value="concept">Concept note</option><option value="lecture">Lecture notes</option><option value="code">Coding problem</option></select></label><label>Note (Markdown supported)<textarea id="note-content" rows="7" maxlength="10000" placeholder="Capture an idea, explanation, or resource..."></textarea></label><details><summary>Markdown preview</summary><div class="markdown editor-preview" id="editor-preview"></div></details><details><summary>Sources, flashcard and attachments</summary><label>Source URL<input id="note-source" type="url" placeholder="https://..." maxlength="500"></label><label>Recall question<input id="note-question" maxlength="400"></label><label>Answer<textarea id="note-answer" maxlength="1500" rows="2"></textarea></label><label>Prerequisite topics (comma-separated titles)<input id="note-prereqs" maxlength="500"></label><label>Attachment (up to 250 KB)<input type="file" id="note-attachment" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain"></label><div class="attachment-row"><span id="attachment-status"></span><button type="button" class="secondary" id="remove-attachment">Remove</button></div></details><p class="form-note">Shared tags create edges automatically. Try reusing a tag from another note.</p><div class="modal-actions"><button type="button" id="cancel-editor" class="secondary">Cancel</button><button class="primary" type="submit">Save note</button></div></form></dialog>
 <dialog id="confirm-dialog"><form method="dialog"><div class="modal-title"><h2>Delete note?</h2><button class="icon-button" value="cancel" aria-label="Close">×</button></div><p id="confirm-text"></p><div class="modal-actions"><button class="secondary" value="cancel">Cancel</button><button class="danger" value="delete">Delete note</button></div></form></dialog>
 <dialog id="import-dialog"><form method="dialog"><div class="modal-title"><h2>Restore workspace backup?</h2><button class="icon-button" value="cancel" aria-label="Close">×</button></div><p id="import-preview"></p><p>This replaces the current notes and manual links. You can undo the import during this session.</p><div class="modal-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" value="restore">Restore backup</button></div></form></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
