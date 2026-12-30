@@ -51,3 +51,24 @@ console.log('PASS: binary max-heap, BFS step trace, priority scoring and backup 
  bad=engine.snapshot();bad.notes[0].attachment={name:'x',data:'data:text/html;base64,abc'};assert(!features.validBackup(bad));
  console.log('PASS: all 35 visual topics, non-destructive catalog merge, concept search, weighted paths, edge strength/deduplication, centrality, review scheduling, safe Markdown and attachment validation.');
 }
+
+{
+ const assert=require('node:assert/strict'),L=require('./dist/lessons.js'),V=require('./dist/visual-library.js'),T=require('./dist/topic-tutor.js');
+ assert.equal(L.lessons.length,35);
+ assert.equal(L.lessons.reduce((n,x)=>n+x.frames.length,0),156);
+ assert(V.catalog.every(t=>L.get(t.title)));
+ for(const lesson of L.lessons){assert(lesson.overview&&lesson.mechanism.length>=3&&lesson.complexity&&lesson.application&&lesson.pitfall&&lesson.frames.length>=4);for(const f of lesson.frames){assert(f.label&&f.why&&f.values.length&&f.active.every(i=>i>=0&&i<f.values.length));}}
+ const topic=V.find('Stacks'),lesson=L.get('Stacks');
+ const ask=(question,history=[],step=0)=>T.answer({topic,lesson,question,history,step,library:V.catalog,lookup:L.get,notes:topic.content});
+ let a=ask('What is stack overflow?');assert.match(a.text,/full|overflow/i);
+ a=ask('What are time and space complexity?');assert.match(a.text,/O\(1\)/);
+ const b=ask('Explain this step',[],4);assert.match(b.text,/Remove 30/);
+ const first=ask('Explain LIFO');const history=[{question:'Explain LIFO',answer:first.text,intent:first.intent}];
+ assert.match(ask('What did I ask before?',history).text,/Explain LIFO/);
+ assert.match(ask('why?',history).text,/Explain LIFO|LIFO/);
+ assert.match(ask('Compare stacks vs queues').text,/Queues/);
+ assert.equal(ask('quantum chromodynamics in outer space').intent,'unknown');
+ assert.match(ask('quiz me').text,/recall question/i);
+ assert.match(ask('show answer').text,/recently|last|pushed/i);
+ console.log('PASS: all 35 detailed lessons, 156 visual states, tutor lesson retrieval, step questions, follow-ups, memory and recall.');
+}

@@ -76,3 +76,12 @@ User → Dashboard / visual library / graph / study deck / editor
 ```
 
 No authentication, cloud synchronization, live collaboration, embeddings, or server is included. Automatic graph/index rebuilding and snapshot undo are retained for predictable small-workspace behavior; the Map eliminates linear duplicate-edge scans, but large workspaces are not production-scale benchmarked.
+
+## Version 5: Interactive topic lessons and tutor memory
+- 35 detailed lessons and 156 step-by-step worked-example states. Topic-specific diagrams change with Next, Back, Play, Reset and individual step selection; explanations and implementation examples are provided alongside the simulation.
+- Clicking a knowledge graph node opens the corresponding lesson, which also shows connected notes, prerequisites and editable personal notes.
+- The topic tutor retrieves explanations from structured lesson data, understands supported short follow-ups, recalls saved questions and flags repeated questions. It is rule-based and retrieval-based, **not** a generative language model.
+- Each topic saves its conversation (up to 24 exchanges) and current step separately in browser local storage. Workspace export includes the tutor memory, which can be restored from a valid backup. No cross-user or cross-device sync.
+- DSA internals remains a separate demonstration of the actual linked adjacency lists, hash table, stacks and traversals used in the project.
+- `lessons.js` holds educational data; `lesson-ui.js` manages interactive visual state and browser persistence; `topic-tutor.js` provides the local tutor answer engine. `intelligence-ui.js` connects these features to the topic reader and `app.js` connects it to the graph.
+- Validation: `node test.cjs` exercises lesson coverage, steps, retrieval, follow-up, recall, and fallback. Browser smoke test verified stack steps and tutor replies, independent topic conversations, retained steps/questions across navigation, and graph node → interactive lesson.
