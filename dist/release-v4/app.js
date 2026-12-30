@@ -7,6 +7,19 @@ const savedNotes=Array.isArray(initial?.notes)?initial.notes:null;
 const initialNotes=savedNotes?(initial.catalogRelease===4?savedNotes:[...savedNotes,...VisualLibrary.records().slice(18).filter(n=>!savedNotes.some(x=>x.id===n.id||String(x.title).toLowerCase()===n.title.toLowerCase()))]):VisualLibrary.seed(MINDMAP_SAMPLE);
 let engine=new MindMapEngine(initialNotes,Array.isArray(initial?.manual)?initial.manual:[]);
 let activeTag=null;let view=(location.pathname.endsWith('/visual-notes.html')||new URLSearchParams(location.search).get('view')==='library')?'library':'dashboard',selected=engine.notes.some(n=>n.id==='n7')?'n7':engine.notes[0]?.id,category='All collections',query='',editing=null,graphView=null,selectedPath=[],deleteId=null;
+
+const cloudStatus=MindMapCloudSync.init({
+ notify,
+ getData:()=>({...engine.snapshot(),reviews,studyIntervals}),
+ setData:data=>{
+  if(!MindMapFeatures.validBackup(data))throw Error('Cloud backup failed validation.');
+  engine.mutate(()=>{engine.notes=JSON.parse(JSON.stringify(data.notes));engine.manual=JSON.parse(JSON.stringify(data.manual));});
+  reviews=Object.create(null);
+  if(data.reviews&&typeof data.reviews==='object')for(const n of engine.notes){const x=data.reviews[n.id];if(x&&Number.isFinite(x.last)&&Number.isFinite(x.due)&&[1,2,3].includes(x.confidence))reviews[n.id]={...x,history:Array.isArray(x.history)?x.history.slice(-60):[]};}
+  if(data.studyIntervals)for(const k of ['again','hard','got'])if(Number.isInteger(data.studyIntervals[k])&&data.studyIntervals[k]>=1&&data.studyIntervals[k]<=365)studyIntervals[k]=data.studyIntervals[k];
+  localStorage.setItem(REVIEW_KEY,JSON.stringify(reviews));localStorage.setItem('mindmap-review-intervals',JSON.stringify(studyIntervals));update('Cloud workspace restored.');
+ }
+});
 const colors=['#b6a6f4','#8acbd3','#ff9d89','#ffd671','#92d9ad','#93b5ff','#ffb5dc','#c6d2f6'];
 const REVIEW_KEY='mindmap-review-v1';let reviews=Object.create(null);try{Object.assign(reviews,JSON.parse(localStorage.getItem(REVIEW_KEY))||{})}catch{}let studySeen=new Set(),studyRevealed=false,bfsIndex=0,pendingImport=null;
 const known={'DSA':colors[0],'Java':colors[1],'Projects':colors[2],'Operating Systems':colors[3],'DBMS':colors[4],'Personal':colors[5]};
@@ -101,6 +114,13 @@ $('#new-note').onclick=()=>openEditor();$('#undo').onclick=()=>action('undo');$(
 $('#import').onclick=()=>$('#import-file').click();
 $('#import-file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{if(file.size>8000000)throw Error('Backup is too large.');const data=JSON.parse(await file.text());if(!MindMapFeatures.validBackup(data))throw Error('Invalid MindMap backup.');pendingImport=data;$('#import-preview').textContent='This backup contains '+data.notes.length+' notes and '+data.manual.length+' manual links.';$('#import-dialog').returnValue='cancel';$('#import-dialog').showModal()}catch(err){notify(err.message||'Unable to read backup.')}};
 $('#import-dialog').addEventListener('close',()=>{if($('#import-dialog').returnValue==='restore'&&pendingImport){const data=pendingImport;engine.mutate(()=>{engine.notes=JSON.parse(JSON.stringify(data.notes));engine.manual=JSON.parse(JSON.stringify(data.manual));});if(data.reviews&&typeof data.reviews==='object'){reviews=Object.create(null);for(const n of engine.notes){const r=data.reviews[n.id];if(r&&Number.isFinite(r.last)&&Number.isFinite(r.due)&&[1,2,3].includes(r.confidence)){reviews[n.id]={last:r.last,due:r.due,confidence:r.confidence,needsPractice:r.confidence<3,count:Number(r.count)||0,history:Array.isArray(r.history)?r.history.filter(h=>Number.isFinite(h.at)&&['again','hard','got'].includes(h.status)).slice(-60):[]};}}try{localStorage.setItem(REVIEW_KEY,JSON.stringify(reviews))}catch{}}if(data.studyIntervals&&typeof data.studyIntervals==='object'){for(const key of ['again','hard','got']){const val=Number(data.studyIntervals[key]);if(Number.isInteger(val)&&val>=1&&val<=365)studyIntervals[key]=val;}try{localStorage.setItem('mindmap-review-intervals',JSON.stringify(studyIntervals))}catch{}}studySeen.clear();update('Backup restored.')}pendingImport=null});
+
+$('#cloud-settings').onclick=()=>{const cfg=MindMapCloudSync.config();$('#cloud-url').value=cfg.url||'';$('#cloud-key').value=cfg.anonKey||'';$('#cloud-status').textContent='Configure your Supabase project, run the provided SQL schema, and enable email OTP. Cloud backups are private to your signed-in account.';$('#cloud-dialog').showModal();};
+$('#cloud-close').onclick=()=>$('#cloud-dialog').close();
+$('#cloud-form').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{const message=await MindMapCloudSync.connect({url:$('#cloud-url').value.trim(),anonKey:$('#cloud-key').value.trim(),email:$('#cloud-email').value.trim()});$('#cloud-status').textContent=message;notify(message);}catch(err){$('#cloud-status').textContent=err.message||'Cloud setup failed.';}finally{btn.disabled=false;}};
+$('#cloud-sync').onclick=async()=>{const b=$('#cloud-sync');b.disabled=true;try{const m=await MindMapCloudSync.syncNow();$('#cloud-status').textContent=m;notify(m);}catch(err){$('#cloud-status').textContent=err.message||'Sync failed.';}finally{b.disabled=false;}};
+$('#cloud-restore').onclick=async()=>{if(!confirm('Replace this device workspace with the cloud backup? Export your current workspace first if you need a copy.'))return;const b=$('#cloud-restore');b.disabled=true;try{const m=await MindMapCloudSync.restore();$('#cloud-status').textContent=m;notify(m);$('#cloud-dialog').close();}catch(err){$('#cloud-status').textContent=err.message||'Restore failed.';}finally{b.disabled=false;}};
+$('#cloud-signout').onclick=async()=>{try{$('#cloud-status').textContent=await MindMapCloudSync.signOut();}catch(err){$('#cloud-status').textContent=err.message||'Sign out failed.';}};
 $('#export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({...engine.snapshot(),reviews,studyIntervals},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='mindmap-workspace.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Workspace exported.')};
 
 // Dependency-free Canvas graph renderer; data comes exclusively from the custom Graph class.
