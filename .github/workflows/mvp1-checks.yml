@@ -1,0 +1,38 @@
+name: MVP1 checks
+on:
+  push:
+    branches: [mvp1]
+  pull_request:
+    branches: [mvp1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax-check application scripts
+        run: |
+          node --check dist/release-v4/app.js
+          node --check dist/release-v4/dsa.js
+          node --check dist/release-v4/features.js
+          node --check dist/release-v4/visual-library.js
+          node --check dist/release-v4/intelligence.js
+          node --check dist/release-v4/intelligence-ui.js
+          node --check dist/release-v4/cloud-sync.js
+      - name: Run DSA and intelligence regression tests
+        run: node test.cjs
+      - name: Verify deployment entry point references existing assets
+        run: |
+          node - <<'NODE'
+          const fs=require('node:fs');
+          const html=fs.readFileSync('dist/index.html','utf8');
+          const refs=[...html.matchAll(/(?:src|href)="([^"]+release-v4\/[^"]+)"/g)].map(x=>x[1]);
+          if(!refs.length) throw new Error('No release-v4 assets referenced');
+          for(const ref of refs) if(!fs.existsSync('dist/'+ref)) throw new Error('Missing asset: '+ref);
+          console.log('Verified '+refs.length+' release-v4 assets.');
+          NODE
