@@ -3,3 +3,10 @@
 @media(max-width:800px){.reader-layout{grid-template-columns:1fr}.reader-main{padding:16px}.quick-intel{grid-template-columns:1fr}.quick-intel button{display:grid;grid-template-columns:auto 1fr;column-gap:10px}.quick-intel button span{grid-row:span 2}.quick-intel button small{grid-column:2}.library-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}@media(max-width:480px){.library-grid{grid-template-columns:1fr}.viz-diagram{min-height:130px}.intel-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.path-inputs{flex-direction:column}.path-inputs select{width:100%}.reader-main .viz-cell{font-size:12px;padding:7px}.graph-extra select{max-width:47%}}
 /* Keep arrays and queues in a single logical sequence, even in narrow cards. */
 .viz-diagram.cells .viz-row,.viz-diagram.queue .viz-row,.viz-diagram.chain .viz-row,.viz-diagram.double .viz-row{flex-wrap:nowrap;max-width:100%;gap:4px}.visual-card .viz-diagram.cells .viz-cell,.visual-card .viz-diagram.queue .viz-cell,.visual-card .viz-diagram.chain .viz-cell,.visual-card .viz-diagram.double .viz-cell{min-width:23px;padding:7px 5px;font-size:11px}.visual-card .viz-diagram .viz-row .viz-arrow{font-size:11px}.visual-card .viz-diagram{min-height:158px}.visual-card .viz-diagram.tree,.visual-card .viz-diagram.graph,.visual-card .viz-diagram.ring{padding:7px}.visual-card .viz-label{font-size:9px}.reader-main .viz-row{flex-wrap:wrap}
+
+/* MVP1: explainable recommendation panels */
+.recommendation-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line,#e8e6f0)}
+.recommendation-row>div{display:grid;gap:6px;min-width:0}
+.recommendation-row small{display:block;color:var(--muted,#777);line-height:1.5}
+.recommendation-row .pill{justify-self:start}
+@media(max-width:650px){.recommendation-row{flex-direction:column}}
