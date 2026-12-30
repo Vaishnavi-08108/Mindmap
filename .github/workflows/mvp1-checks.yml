@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Syntax-check application scripts
+      - name: Syntax-check application and test scripts
         run: |
           set -e
           for file in \
@@ -25,13 +25,16 @@ jobs:
             dist/release-v4/visual-library.js \
             dist/release-v4/intelligence.js \
             dist/release-v4/intelligence-ui.js \
-            dist/release-v4/cloud-sync.js
+            dist/release-v4/cloud-sync.js \
+            test.cjs test/cloud-sync.cjs test/browser-smoke.cjs
           do
             test -f "$file"
             node --check "$file"
           done
       - name: Run DSA and intelligence regression tests
         run: node test.cjs
+      - name: Test optional cloud sync with mocked Supabase
+        run: node test/cloud-sync.cjs
       - name: Verify deployment entry point and local assets
         run: |
           node - <<'NODE'
@@ -41,24 +44,38 @@ jobs:
           const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
             .map(match => match[1])
             .filter(ref => ref.startsWith('release-v4/'));
-          if (refs.length < 7) {
-            throw new Error('Expected at least 7 local release-v4 assets; found ' + refs.length);
-          }
-          const missing = refs.filter(ref => !fs.existsSync(path.join('dist', ref)));
-          if (missing.length) {
-            throw new Error('Missing referenced assets: ' + missing.join(', '));
-          }
           const required = [
             'release-v4/dsa.js',
+            'release-v4/sample.js',
             'release-v4/features.js',
             'release-v4/visual-library.js',
             'release-v4/intelligence.js',
             'release-v4/cloud-sync.js',
             'release-v4/intelligence-ui.js',
-            'release-v4/app.js'
+            'release-v4/app.js',
+            'release-v4/style.css',
+            'release-v4/intelligence.css'
           ];
+          const missing = required.filter(asset => !fs.existsSync(path.join('dist', asset)));
+          if (missing.length) throw new Error('Missing referenced assets: ' + missing.join(', '));
           for (const asset of required) {
             if (!refs.includes(asset)) throw new Error('Entry point does not load ' + asset);
           }
-          console.log('Verified ' + refs.length + ' local release-v4 assets and all required app scripts.');
+          if (!html.includes('id="cloud-dialog"')) throw new Error('Cloud backup dialog is missing.');
+          console.log('Verified all ' + required.length + ' required local assets and cloud UI markup.');
           NODE
+      - name: Install browser test runner
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Run browser end-to-end smoke test
+        run: |
+          python3 -m http.server 8000 --directory dist > /tmp/mindmap-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8000/index.html > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:8000/index.html > /dev/null
+          MINDMAP_URL=http://127.0.0.1:8000/index.html node test/browser-smoke.cjs
