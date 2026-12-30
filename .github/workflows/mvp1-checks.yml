@@ -17,22 +17,48 @@ jobs:
           node-version: 22
       - name: Syntax-check application scripts
         run: |
-          node --check dist/release-v4/app.js
-          node --check dist/release-v4/dsa.js
-          node --check dist/release-v4/features.js
-          node --check dist/release-v4/visual-library.js
-          node --check dist/release-v4/intelligence.js
-          node --check dist/release-v4/intelligence-ui.js
-          node --check dist/release-v4/cloud-sync.js
+          set -e
+          for file in \
+            dist/release-v4/app.js \
+            dist/release-v4/dsa.js \
+            dist/release-v4/features.js \
+            dist/release-v4/visual-library.js \
+            dist/release-v4/intelligence.js \
+            dist/release-v4/intelligence-ui.js \
+            dist/release-v4/cloud-sync.js
+          do
+            test -f "$file"
+            node --check "$file"
+          done
       - name: Run DSA and intelligence regression tests
         run: node test.cjs
-      - name: Verify deployment entry point references existing assets
+      - name: Verify deployment entry point and local assets
         run: |
           node - <<'NODE'
-          const fs=require('node:fs');
-          const html=fs.readFileSync('dist/index.html','utf8');
-          const refs=[...html.matchAll(/(?:src|href)="([^"]+release-v4\/[^"]+)"/g)].map(x=>x[1]);
-          if(!refs.length) throw new Error('No release-v4 assets referenced');
-          for(const ref of refs) if(!fs.existsSync('dist/'+ref)) throw new Error('Missing asset: '+ref);
-          console.log('Verified '+refs.length+' release-v4 assets.');
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const html = fs.readFileSync('dist/index.html', 'utf8');
+          const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
+            .map(match => match[1])
+            .filter(ref => ref.startsWith('release-v4/'));
+          if (refs.length < 7) {
+            throw new Error('Expected at least 7 local release-v4 assets; found ' + refs.length);
+          }
+          const missing = refs.filter(ref => !fs.existsSync(path.join('dist', ref)));
+          if (missing.length) {
+            throw new Error('Missing referenced assets: ' + missing.join(', '));
+          }
+          const required = [
+            'release-v4/dsa.js',
+            'release-v4/features.js',
+            'release-v4/visual-library.js',
+            'release-v4/intelligence.js',
+            'release-v4/cloud-sync.js',
+            'release-v4/intelligence-ui.js',
+            'release-v4/app.js'
+          ];
+          for (const asset of required) {
+            if (!refs.includes(asset)) throw new Error('Entry point does not load ' + asset);
+          }
+          console.log('Verified ' + refs.length + ' local release-v4 assets and all required app scripts.');
           NODE
