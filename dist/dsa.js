@@ -42,6 +42,14 @@
     dequeue() { return this.items[this.front++]; }
     get empty() { return this.front === this.items.length; }
   }
+  // Binary max-heap: highest scoring revision item comes out first.
+  class MaxHeap {
+    constructor(){this.items=[];}
+    get length(){return this.items.length;}
+    peek(){return this.items[0];}
+    push(item){const a=this.items;a.push(item);let i=a.length-1;while(i>0){const p=Math.floor((i-1)/2);if(a[p].priority>=a[i].priority)break;[a[p],a[i]]=[a[i],a[p]];i=p;}}
+    pop(){const a=this.items;if(!a.length)return undefined;const top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;while(true){let l=i*2+1,r=l+1,b=i;if(l<a.length&&a[l].priority>a[b].priority)b=l;if(r<a.length&&a[r].priority>a[b].priority)b=r;if(b===i)break;[a[b],a[i]]=[a[i],a[b]];i=b;}}return top;}
+  }
   // Each vertex owns a singly linked list of adjacent vertices.
   class Graph {
     constructor() { this.adjacency = Object.create(null); this.edges = []; }
@@ -60,6 +68,16 @@
       const q=new Queue(), seen=new Set([start]), out=[];q.enqueue(start);
       while(!q.empty){const id=q.dequeue();out.push(id);for(const n of this.neighbors(id))if(!seen.has(n)){seen.add(n);q.enqueue(n);}}
       return out;
+    }
+    bfsSteps(start){
+      if(!(start in this.adjacency))return [];
+      const q=new Queue(),seen=new Set([start]),visited=[],steps=[];
+      q.enqueue(start);steps.push({current:null,queue:[start],visited:[],discovered:[start]});
+      while(!q.empty){const current=q.dequeue(),discovered=[];visited.push(current);
+        for(const n of this.neighbors(current))if(!seen.has(n)){seen.add(n);q.enqueue(n);discovered.push(n);}
+        steps.push({current,queue:q.items.slice(q.front),visited:visited.slice(),discovered});
+      }
+      return steps;
     }
     shortestPath(start,end){
       if(!(start in this.adjacency)||!(end in this.adjacency))return [];
@@ -106,6 +124,6 @@
       return this.notes.filter(n=>ids.has(n.id));
     }
   }
-  const api={HashTable,Stack,Queue,Graph,MindMapEngine,normalize};
+  const api={HashTable,Stack,Queue,MaxHeap,Graph,MindMapEngine,normalize};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.MindMapDSA=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -41,3 +41,13 @@ User → HTML/CSS presentation and Canvas graph → JavaScript application logic
 6. Reload to verify saved notes.
 
 Implementation is JavaScript, not C. No server, cloud synchronization or authentication is included. Graph rendering is custom Canvas rather than an external graph library, so the app is dependency-free. Sample notes are editable.
+
+## Version 2: Interactive 2D learning workspace
+- Overview is now the default home view with clickable metrics, subject bars, tag filters, connection health and review progress.
+- How it works gives a four-step walkthrough and a shared-tag example.
+- Knowledge islands visualizes connected components, including isolated notes.
+- Study deck turns each note into a flashcard. A custom binary max-heap ranks remaining cards using a heuristic: 100 for new notes, 200 + capped age bonus for notes needing practice, and 10 + capped age bonus for other reviewed notes. Heap push/pop O(log n); peek O(1). Review records persist separately in browser LocalStorage. This is not an AI or scientifically validated spaced-repetition scheduler.
+- Live DSA Lab supports stepping through the BFS queue and exact hash lookup including bucket chains.
+- The graph uses solid geometric node shapes, shows shared tags behind each edge, supports manual unlinking, and retains drag/zoom and BFS shortest path.
+- Export/Import JSON backup covers notes and manual links, not session stacks or study progress. Import requires confirmation and can be undone during the session.
+- All data remains browser-local. No authentication or cloud sync.

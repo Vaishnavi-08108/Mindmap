@@ -14,3 +14,13 @@ e.saveNote(note('2','Edited',['different']));assert.equal(e.search('undo').lengt
 const restored=new MindMapEngine(e.snapshot().notes,e.snapshot().manual);assert.deepEqual(restored.snapshot(),e.snapshot());assert.equal(restored.graph.edges.length,e.graph.edges.length);
 assert.equal(new Graph().components().length,0);
 console.log('PASS: collisions, LIFO/FIFO, tag links, search, BFS shortest path, DFS, note CRUD, manual links, undo/redo and snapshot reload.');
+
+const {MaxHeap}=require('./dist/dsa.js');
+const {makeReviewHeap,reviewPriority,validBackup}=require('./dist/features.js');
+const heap=new MaxHeap();[1,9,4,2,15,3].forEach(priority=>heap.push({priority}));
+assert.deepEqual(Array.from({length:6},()=>heap.pop().priority),[15,9,4,3,2,1]);assert.equal(heap.pop(),undefined);
+const trace=restored.graph.bfsSteps('2');assert.deepEqual(trace.at(-1).visited,restored.graph.bfs('2'));assert.deepEqual(trace[0].queue,['2']);assert.equal(trace.at(-1).queue.length,0);
+const now=1_000_000;const records={'2':{last:now,needsPractice:true},'3':{last:now,needsPractice:false}};
+const review=makeReviewHeap(restored.notes,records,new Set(),MaxHeap,now);assert.equal(review.pop().id,'2');assert(reviewPriority({},records['2'],now)>reviewPriority({},records['3'],now));
+assert(validBackup(restored.snapshot()));assert(!validBackup({notes:[{id:'__proto__'}],manual:[]}));assert(!validBackup({notes:[],manual:[{source:'missing',target:'missing'}]}));
+console.log('PASS: binary max-heap, BFS step trace, priority scoring and backup validation.');
