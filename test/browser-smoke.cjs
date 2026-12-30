@@ -1,0 +1,44 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ const pageErrors=[];
+ page.on('pageerror',error=>pageErrors.push(error.message));
+ try{
+  await page.goto(process.env.MINDMAP_URL||'http://127.0.0.1:8000/index.html',{waitUntil:'networkidle'});
+  await page.waitForSelector('#content');
+  assert.match(await page.locator('#crumb').innerText(),/Overview/);
+  await page.locator('#nav [data-view="library"]').click();
+  await page.waitForSelector('#library-grid');
+  assert.match(await page.locator('#library-count').innerText(),/35 visual notes/);
+  await page.locator('#nav [data-view="intelligence"]').click();
+  await page.getByText('Knowledge gaps',{exact:true}).waitFor();
+  await page.locator('#nav [data-view="graph"]').click();
+  await page.locator('.graph-panel canvas').waitFor();
+  await page.locator('#nav [data-view="study"]').click();
+  await page.locator('#study-mode').waitFor();
+  await page.locator('#nav [data-view="search"]').click();
+  await page.locator('#search-input').fill('how computers decide which task runs first');
+  await page.getByText('CPU Scheduling',{exact:true}).first().waitFor();
+  await page.locator('#new-note').click();
+  await page.locator('#note-title').fill('Browser smoke test note');
+  await page.locator('#note-category').fill('Testing');
+  await page.locator('#note-tags').fill('browser, smoke-test');
+  await page.locator('#note-content').fill('Created by automated browser smoke test.');
+  await page.locator('#editor-form button[type="submit"]').click();
+  await page.locator('#nav [data-view="notes"]').click();
+  await page.getByText('Browser smoke test note',{exact:true}).waitFor();
+  const downloadPromise=page.waitForEvent('download');
+  await page.locator('#export').click();
+  const download=await downloadPromise;
+  assert.match(download.suggestedFilename(),/mindmap-workspace\.json/);
+  await page.locator('#cloud-settings').click();
+  await page.locator('#cloud-dialog').waitFor({state:'visible'});
+  await page.locator('#cloud-close').click();
+  await page.waitForTimeout(250);
+  assert.deepEqual(pageErrors,[]);
+  console.log('PASS: browser navigation, visual library, graph, intelligence, study, semantic search, note CRUD, export and cloud setup dialog.');
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});
