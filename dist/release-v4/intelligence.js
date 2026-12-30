@@ -24,7 +24,31 @@ function insights(engine){
 }
 const stop=new Set('a an the how what which is are in of to for and does do can with from it this by first decide computers computer'.split(' '));
 const concepts=[['cpu scheduling','process scheduler','task runs','ready process','time slice','round robin','fcfs','sjf','process priority'],['stack','lifo','last in first out','undo','backtrack','recursion'],['queue','fifo','first in first out','waiting line','enqueue','dequeue'],['hashing','hash table','bucket','collision','key lookup','dictionary'],['breadth first search','bfs','level order','shortest unweighted path'],['depth first search','dfs','deep traversal','backtracking'],['virtual memory','page fault','paging','physical frame','address translation'],['binary search tree','bst','ordered tree','sorted keys'],['priority queue','heap','highest priority','max heap']];
-function rankedSearch(engine,query){const q=norm(query);if(!q)return engine.notes.slice();const terms=(q.match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>!stop.has(w)),expansions=concepts.filter(g=>g.some(s=>q.includes(s))).flat();return engine.notes.map(n=>{const title=norm(n.title),tags=(n.tags||[]).map(norm).join(' '),body=norm(n.content+' '+n.category);let score=title===q?100:title.includes(q)?30:0;for(const t of terms){if(title.includes(t))score+=7;if(tags.includes(t))score+=4;if(body.includes(t))score+=1;}for(const term of expansions){if(title.includes(term))score+=10;else if(tags.includes(term))score+=4;else if(body.includes(term))score+=2;}return {n,score};}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.n);}
+function tokenize(text){
+ return (String(text||'').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').match(/[\\p{L}\\p{N}]+/gu)||[]).filter(t=>t.length>1&&!stop.has(t));
+}
+function vectorize(text,df,total){
+ const tokens=tokenize(text),counts=new Map();for(const t of tokens)counts.set(t,(counts.get(t)||0)+1);
+ const v=new Map();for(const [t,count] of counts){const idf=Math.log(1+(total+1)/(1+(df.get(t)||0)));v.set(t,(1+Math.log(count))*idf);}
+ return v;
+}
+function cosine(a,b){
+ let dot=0,aa=0,bb=0;for(const x of a.values())aa+=x*x;for(const x of b.values())bb+=x*x;
+ for(const [k,x] of a)dot+=x*(b.get(k)||0);return aa&&bb?dot/Math.sqrt(aa*bb):0;
+}
+function semanticSearch(engine,query){
+ const q=norm(query);if(!q)return [];
+ const docs=engine.notes.map(n=>({note:n,text:[n.title,(n.tags||[]).join(' '),n.category,n.content,n.question,n.answer,(n.prerequisites||[]).join(' ')].join(' ')}));
+ const df=new Map();for(const d of docs){for(const t of new Set(tokenize(d.text)))df.set(t,(df.get(t)||0)+1);}
+ const qv=vectorize(q,df,docs.length),expanded=concepts.filter(g=>g.some(s=>q.includes(s))).flat(),expandedText=expanded.join(' ');
+ const qExpanded=vectorize(q+' '+expandedText,df,docs.length);
+ return docs.map(d=>{const v=vectorize(d.text,df,docs.length),lex=cosine(qv,v),semantic=cosine(qExpanded,v),title=norm(d.note.title),phrase=title===q?1:title.includes(q)?0.6:0;return {note:d.note,score:semantic*0.72+lex*0.2+phrase*0.08,lexical:lex,semantic};}).filter(x=>x.score>0.015).sort((a,b)=>b.score-a.score);
+}
+function rankedSearch(engine,query){
+ const q=norm(query);if(!q)return engine.notes.slice();
+ const semantic=semanticSearch(engine,q),rank=new Map(semantic.map((x,i)=>[x.note.id,{score:x.score,index:i}]));
+ return engine.notes.map(n=>{const hit=rank.get(n.id);return {n,score:hit?.score||0,index:hit?.index??Infinity};}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).map(x=>x.n);
+}
 const intervals={again:1,hard:3,got:7};
 function nextReviewInterval(status,settings={},old={}){
  const base=Math.max(1,Math.min(365,Number(settings[status])||intervals[status]||1));
@@ -56,6 +80,6 @@ function recommendations(engine,reviews={},now=Date.now()){
 }
 function safeUrl(s){try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:'';}catch{return '';}}
 function markdown(s){const lines=String(s||'').split('\n');let code=false,out=[],buf=[];const inline=x=>esc(x).replace(/\x60([^\x60]+)\x60/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');for(const line of lines){if(line.trim().startsWith('\x60\x60\x60')){if(code){out.push('<pre><code>'+esc(buf.join('\n'))+'</code></pre>');buf=[];}code=!code;continue;}if(code){buf.push(line);continue;}const h=line.match(/^(#{1,3})\s+(.+)/);if(h)out.push('<h'+(h[1].length+2)+'>'+inline(h[2])+'</h'+(h[1].length+2)+'>');else if(/^[-*]\s/.test(line))out.push('<div class="md-bullet">• '+inline(line.slice(2))+'</div>');else if(line.trim())out.push('<p>'+inline(line)+'</p>');}if(code)out.push('<pre><code>'+esc(buf.join('\n'))+'</code></pre>');return out.join('');}
-const api={relationships,weightedPath,insights,rankedSearch,intervals,review,nextReviewInterval,due,knowledgeGaps,recommendations,safeUrl,markdown};
+const api={relationships,weightedPath,insights,rankedSearch,semanticSearch,intervals,review,nextReviewInterval,due,knowledgeGaps,recommendations,safeUrl,markdown};
 if(typeof module!=='undefined')module.exports=api;else root.MindMapIntelligence=api;
 })(globalThis);
