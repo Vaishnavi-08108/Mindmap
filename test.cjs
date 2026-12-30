@@ -51,3 +51,26 @@ console.log('PASS: binary max-heap, BFS step trace, priority scoring and backup 
  bad=engine.snapshot();bad.notes[0].attachment={name:'x',data:'data:text/html;base64,abc'};assert(!features.validBackup(bad));
  console.log('PASS: all 35 visual topics, non-destructive catalog merge, concept search, weighted paths, edge strength/deduplication, centrality, review scheduling, safe Markdown and attachment validation.');
 }
+
+{
+ const I=require('./dist/release-v4/intelligence.js');
+ const {MindMapEngine}=require('./dist/release-v4/dsa.js');
+ const note=(id,title,tags,prerequisites=[])=>({id,title,tags,prerequisites,content:'',category:'DSA'});
+ const engine=new MindMapEngine([
+  note('a','Stacks',['lifo','linear']),
+  note('b','Undo',['lifo']),
+  note('c','Queues',['linear']),
+  note('d','Graphs',['graphs'],['Stacks','Missing topic'])
+ ]);
+ const path=I.weightedPath(engine,'b','c');
+ assert.deepEqual(path,['b','a','c']);
+ assert.deepEqual(I.weightedPath(engine,'b','missing'),[]);
+ const review=I.review('got',{got:7},{intervalDays:7,history:[{status:'got'},{status:'got'}]},1000);
+ assert(review.intervalDays>=11);
+ const difficult=I.review('again',{again:1},{intervalDays:7,history:[{status:'got'}]},1000);
+ assert.equal(difficult.intervalDays,1);
+ const gaps=I.knowledgeGaps(engine,{d:{confidence:1,due:500}},1000);
+ assert(gaps.some(x=>x.note.id==='d'&&x.reasons.some(r=>r.includes('prerequisite'))));
+ assert(I.recommendations(engine,{d:{confidence:1,due:500}},1000).some(x=>x.id==='d'));
+ console.log('PASS: heap-based weighted paths, adaptive review intervals, explainable gap scoring and recommendations.');
+}
