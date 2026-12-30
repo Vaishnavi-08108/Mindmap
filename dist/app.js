@@ -1,9 +1,15 @@
 "use strict";
+// Compatibility for a cached pre-v3 HTML shell. Current pages use release-v4/app.js.
+if(!document.querySelector('[data-view="library"]')||typeof VisualLibrary==='undefined'||typeof MindMapIntelligence==='undefined'){location.replace(new URL('visual-notes.html',location.href));throw new Error('Updating the MindMap workspace shell');}
+
 const {MindMapEngine,normalize}=MindMapDSA;
 const KEY='mindmap-workspace-v1';
 let initial;try{initial=JSON.parse(localStorage.getItem(KEY));}catch{}
-let engine=new MindMapEngine(Array.isArray(initial?.notes)?initial.notes:VisualLibrary.seed(MINDMAP_SAMPLE),Array.isArray(initial?.manual)?initial.manual:[]);
-let activeTag=null;let view='dashboard',selected=engine.notes.some(n=>n.id==='n7')?'n7':engine.notes[0]?.id,category='All collections',query='',editing=null,graphView=null,selectedPath=[],deleteId=null;
+// One-time, non-destructive migration of the 17 newly introduced lessons.
+const savedNotes=Array.isArray(initial?.notes)?initial.notes:null;
+const initialNotes=savedNotes?(initial.catalogRelease===4?savedNotes:[...savedNotes,...VisualLibrary.records().slice(18).filter(n=>!savedNotes.some(x=>x.id===n.id||String(x.title).toLowerCase()===n.title.toLowerCase()))]):VisualLibrary.seed(MINDMAP_SAMPLE);
+let engine=new MindMapEngine(initialNotes,Array.isArray(initial?.manual)?initial.manual:[]);
+let activeTag=null;let view=(location.pathname.endsWith('/visual-notes.html')||new URLSearchParams(location.search).get('view')==='library')?'library':'dashboard',selected=engine.notes.some(n=>n.id==='n7')?'n7':engine.notes[0]?.id,category='All collections',query='',editing=null,graphView=null,selectedPath=[],deleteId=null;
 const colors=['#b6a6f4','#8acbd3','#ff9d89','#ffd671','#92d9ad','#93b5ff','#ffb5dc','#c6d2f6'];
 const REVIEW_KEY='mindmap-review-v1';let reviews=Object.create(null);try{Object.assign(reviews,JSON.parse(localStorage.getItem(REVIEW_KEY))||{})}catch{}let studySeen=new Set(),studyRevealed=false,bfsIndex=0,pendingImport=null;
 const known={'DSA':colors[0],'Java':colors[1],'Projects':colors[2],'Operating Systems':colors[3],'DBMS':colors[4],'Personal':colors[5]};
@@ -18,7 +24,7 @@ const tagHtml=(n,interactive=true)=>'<div class="tags">'+n.tags.map(t=>interacti
 const dot=c=>'<i class="category-dot" style="background:'+colorFor(c)+'"></i>';
 let toastTimer;
 function notify(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(engine.snapshot()));return true;}catch{notify('Storage is unavailable. Export a backup to keep your notes.');return false;}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({...engine.snapshot(),catalogRelease:4}));return true;}catch{notify('Storage is unavailable. Export a backup to keep your notes.');return false;}}
 function update(message){persist();if(!get(selected))selected=engine.notes[0]?.id;selectedPath=[];render();if(message)notify(message)}
 function statCards(){const data=[['▤',engine.notes.length,'Total notes','notes'],['◎',engine.graph.edges.length,'Connections','graph'],['◈',categories().length,'Collections','collections'],['#',engine.tags.size,'Unique tags','tags']];return '<div class="stats">'+data.map(([i,v,t,d])=>'<button class="stat" data-view="'+d+'"><div class="stat-icon">'+i+'</div><div><div class="stat-value">'+v+'</div><div class="stat-label">'+t+'</div></div><span class="stat-open">›</span></button>').join('')+'</div>'}
 function header(title,desc,actions=''){return '<div class="page-head"><div><h1>'+title+'</h1><p>'+desc+'</p></div><div class="heading-actions">'+actions+'</div></div>'}
