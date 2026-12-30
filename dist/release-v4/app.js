@@ -66,7 +66,7 @@ function render(){
  }else if(view==='study'){out.innerHTML=studyView();installStudy();
  }else if(view==='islands'){out.innerHTML=islandsView();
  }else if(view==='notes'||view==='search'){
-   out.innerHTML=header(view==='search'?'Search notes':category==='All collections'?'All notes':esc(category),view==='search'?'Search by keyword or related concepts; results are ranked using a local synonym dictionary.':'Capture your knowledge, give it context, and connect related ideas.','<button class="primary" data-action="new">+ New note</button>')+
+   out.innerHTML=header(view==='search'?'Search notes':category==='All collections'?'All notes':esc(category),view==='search'?'Search by meaning and related concepts using local TF-IDF vector ranking.':'Capture your knowledge, give it context, and connect related ideas.','<button class="primary" data-action="new">+ New note</button>')+
    '<div class="searchbar"><span>⌕</span><input id="search-input" type="search" placeholder="Try a concept, e.g. which task runs first" value="'+esc(query)+'" aria-label="Search notes"></div><div class="filter-row"><span id="results-count"></span><select id="notes-filter" class="filter-select" aria-label="Filter notes">'+catOption(category)+'</select></div><div class="notes-grid" id="notes-grid"></div>';
    $('#notes-filter').value=category;$('#notes-filter').onchange=e=>{category=e.target.value;renderSidebar();updateNotes()};
    $('#search-input').oninput=e=>{activeTag=null;query=e.target.value;updateNotes()};updateNotes();
