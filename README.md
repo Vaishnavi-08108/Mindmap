@@ -93,3 +93,6 @@ No authentication, cloud synchronization, live collaboration, embeddings, or ser
 - `queue-code.js` generates standalone C99 example programs for all four queue representations; 22 generated operation programs compiled and ran. The visualizer itself runs JavaScript state transitions; the code walkthrough is pedagogical pseudocode, not a general C compiler.
 - `revision-ui.js` keeps only one study tab visible. Input examples, operation, type and step are saved in browser LocalStorage per topic; existing tutor history remains separate and the tutor can answer about the current trace. This is a lesson-based local tutor, not a generative AI model.
 - `node test.cjs` validates all topic/type/operation choices, line bounds, empty/full inputs and representative final array, queue, stack, list, hash, graph and BST states.
+
+## Version 7: Overview cover
+- Redesigned the Overview with an interactive 2D knowledge map linking directly to Stacks, Queues, Trees, Graphs and the full knowledge graph. Existing lessons and data structures are unchanged.
