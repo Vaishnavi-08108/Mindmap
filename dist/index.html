@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4f4ff"><title>MindMap — Your digital second brain</title>
-<link rel="stylesheet" href="release-v5/style.css"><link rel="stylesheet" href="release-v5/intelligence.css"><link rel="stylesheet" href="release-v5/lesson.css">
-<script defer src="release-v5/dsa.js"></script><script defer src="release-v5/sample.js"></script><script defer src="release-v5/features.js"></script><script defer src="release-v5/visual-library.js"></script><script defer src="release-v5/intelligence.js"></script><script defer src="release-v5/lessons.js"></script><script defer src="release-v5/topic-tutor.js"></script><script defer src="release-v5/intelligence-ui.js"></script><script defer src="release-v5/lesson-ui.js"></script><script defer src="release-v5/app.js"></script>
+<link rel="stylesheet" href="release-v6/style.css"><link rel="stylesheet" href="release-v6/intelligence.css"><link rel="stylesheet" href="release-v6/lesson.css"><link rel="stylesheet" href="release-v6/revision.css">
+<script defer src="release-v6/dsa.js"></script><script defer src="release-v6/sample.js"></script><script defer src="release-v6/features.js"></script><script defer src="release-v6/visual-library.js"></script><script defer src="release-v6/intelligence.js"></script><script defer src="release-v6/lessons.js"></script><script defer src="release-v6/topic-tutor.js"></script><script defer src="release-v6/intelligence-ui.js"></script><script defer src="release-v6/lesson-ui.js"></script><script defer src="release-v6/simulator.js"></script><script defer src="release-v6/queue-code.js"></script><script defer src="release-v6/revision-ui.js"></script><script defer src="release-v6/app.js"></script>
 </head>
 <body>
 <div class="shell">
@@ -17,11 +17,13 @@
     <button data-view="graph"><span class="nav-icon">◎</span> Knowledge graph</button>
     <button data-view="notes"><span class="nav-icon">▤</span> All notes <span id="nav-count" class="count"></span></button>
     <button data-view="library"><span class="nav-icon">◈</span> Visual notes</button>
-    <button data-view="intelligence"><span class="nav-icon">⌘</span> Learning paths</button>
-    <button data-view="analytics"><span class="nav-icon">▥</span> Progress</button>
     <button data-view="search"><span class="nav-icon">⌕</span> Search <kbd>/</kbd></button>
     <button data-view="study"><span class="nav-icon">✳</span> Study deck</button>
-    <button data-view="guide"><span class="nav-icon">?</span> How it works</button>
+    <details class="sidebar-more"><summary>More tools</summary><button data-view="intelligence"><span class="nav-icon">⌘</span> Learning paths</button>
+    <button data-view="analytics"><span class="nav-icon">▥</span> Progress</button>
+
+
+    <button data-view="guide"><span class="nav-icon">?</span> How it works</button></details>
   </nav>
   <div class="side-section collection-heading">COLLECTIONS <span id="cat-count"></span></div>
   <div id="collections"></div>

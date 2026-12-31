@@ -72,3 +72,31 @@ console.log('PASS: binary max-heap, BFS step trace, priority scoring and backup 
  assert.match(ask('show answer').text,/recently|last|pushed/i);
  console.log('PASS: all 35 detailed lessons, 156 visual states, tutor lesson retrieval, step questions, follow-ups, memory and recall.');
 }
+
+// Operation simulation engine: coverage + actual final states and code-line bounds.
+{
+ const assert=require('node:assert/strict'), L=require('./dist/lessons.js'), S=require('./dist/simulator.js'),Q=require('./dist/queue-code.js');
+ let choices=0, steps=0;
+ for(const lesson of L.lessons){const spec=S.spec(lesson.title);for(const type of spec.types?.map(x=>x[0])||[''])for(const op of S.operations(lesson.title,type)){for(const initial of ['10 20 30','','10 20 30 40 50 60']){const t=S.run(lesson,op,type,{initial,value:20,index:3});assert(t.frames.length);for(const f of t.frames)assert(f.line>=1&&f.line<=t.code.length);steps+=t.frames.length;}choices++;}}
+ const run=(title,op,type,initial,value=40,index=3)=>S.run(L.get(title),op,type,{initial,value,index});
+ let t=run('Queues','insert','circular','10 20 30');assert.equal(t.frames.at(-1).rear,0);assert.equal(t.frames.at(-1).front,3);assert.equal(t.frames.at(-1).cells[0],40);assert.equal(t.frames.at(-1).count,4);
+ t=run('Queues','delete','circular','10 20 30');assert.equal(t.frames.at(-1).front,4);assert.equal(t.frames.at(-1).count,2);assert.equal(t.frames.at(-1).result,'Removed 10');
+ t=run('Queues','search','circular','10 20 30',20);assert.equal(t.frames.at(-1).result,'Found at index 4');
+ t=run('Queues','insertFront','deque','10 20 30');assert.equal(t.frames.at(-1).front,2);assert.equal(t.frames.at(-1).cells[2],40);
+ t=run('Queues','deleteRear','deque','10 20 30');assert.equal(t.frames.at(-1).result,'Removed 30');assert.equal(t.frames.at(-1).rear,4);
+ t=run('Queues','insert','priority','10 30 20',25);assert.deepEqual(t.frames.at(-1).cells.slice(0,4),[30,25,20,10]);
+ t=run('Queues','delete','priority','10 30 20');assert.equal(t.frames.at(-1).result,'Removed 30');assert.deepEqual(t.frames.at(-1).cells.slice(0,2),[20,10]);
+ t=run('Queues','delete','linear','');assert.equal(t.frames.at(-1).result,'EMPTY');
+ t=run('Queues','insert','linear','1 2 3 4 5 6');assert.equal(t.frames.at(-1).result,'FULL');
+ t=run('Arrays','insert','','10 20 30',25,1);assert.deepEqual(t.frames.at(-1).cells.slice(0,4),[10,25,20,30]);
+ t=run('Arrays','delete','','10 20 30',0,1);assert.deepEqual(t.frames.at(-1).cells.slice(0,2),[10,30]);
+ t=run('Arrays','insert','','10 20 30',25,6);assert.equal(t.frames.at(-1).result,'INVALID');
+ t=run('Stacks','delete','','10 20 30');assert.equal(t.frames.at(-1).result,'Removed 30');
+ t=run('Linked Lists','insert','','10 20 30',25,2);assert.deepEqual(t.frames.at(-1).cells,[10,20,25,30]);
+ t=run('Hashing','insert','chain','12 17',22);assert.deepEqual(t.frames.at(-1).buckets[2],[12,17,22]);
+ t=run('Breadth-First Search','bfs','','',0,0);assert.deepEqual(t.frames.at(-1).processed,[0,1,2,3,4]);
+ t=run('Dijkstra’s Algorithm','run','','',0,0);assert.deepEqual(t.frames.at(-1).dist,[0,2,4,6,3]);
+ t=run('Binary Search Trees','delete','','40 20 60 10 30',40);assert.equal(t.frames.at(-1).tree.v,60);
+ assert(Q.program('circular',[10,20,30],40,'insert',3).includes('(rear + 1) % CAP'));
+ console.log('PASS: '+choices+' topic/type/operation choices; '+steps+' checked trace frames across normal, empty and full examples; queue wraparound, deque, priority, arrays, stacks, linked lists, hashing and shortest paths.');
+}
